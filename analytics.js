@@ -219,13 +219,33 @@
   }
 
   /**
+   * Smoothly shows the cookie consent banner
+   */
+  function showCookieBanner() {
+    const banner = document.getElementById('cookieConsentBanner');
+    if (banner) {
+      banner.style.display = '';
+      void banner.offsetWidth; // trigger reflow for smooth CSS animation
+      banner.classList.add('is-visible');
+    }
+  }
+
+  /**
    * Initializes Cookie Consent controller and gates telemetry strictly on user consent
    */
   function initConsentAndTelemetry() {
     const banner = document.getElementById('cookieConsentBanner');
     const acceptBtn = document.getElementById('cookieAcceptBtn');
     const declineBtn = document.getElementById('cookieDeclineBtn');
+    const openCookieBtn = document.getElementById('openCookieBannerBtn');
     const consent = localStorage.getItem(CONSENT_KEY);
+
+    if (openCookieBtn) {
+      openCookieBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        showCookieBanner();
+      });
+    }
 
     if (consent === 'accepted') {
       if (banner) banner.style.display = 'none';
@@ -245,7 +265,7 @@
     // First time visitor: show banner smoothly after a brief delay
     if (banner) {
       setTimeout(() => {
-        banner.classList.add('is-visible');
+        showCookieBanner();
       }, 1200);
     }
 
@@ -280,6 +300,7 @@
 
   // Expose global dispatcher helper if custom events want to log conversions
   window.SelvamathaAnalytics = {
+    showCookieBanner: showCookieBanner,
     sendCustomEvent: function (eventName, eventData) {
       if (typeof window.gtag === 'function') {
         try {
